@@ -1,0 +1,74 @@
+﻿{
+    "FileVersion":  3,
+    "EngineAssociation":  "5.8",
+    "Category":  "",
+    "Description":  "SAR PCG evaluation environment (Scenic + Cosys-AirSim)",
+    "Modules":  [
+                    {
+                        "Name":  "SarEnv",
+                        "Type":  "Runtime",
+                        "LoadingPhase":  "Default",
+                        "AdditionalDependencies":  [
+                                                       "AirSim"
+                                                   ]
+                    }
+                ],
+    "Plugins":  [
+                    {
+                        "Name":  "AirSim",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "ChaosVehiclesPlugin",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "PCG",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "PCGGeometryScriptInterop",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "PCGBiomeCore",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "PCGBiomeSample",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "PCGToolset",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "Landmass",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "PythonScriptPlugin",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "EditorScriptingUtilities",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "ProceduralVegetationEditor",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "MovieRenderPipeline",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "SequencerScripting",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "LevelSequenceEditor",
+                        "Enabled":  true
+                    }
+                ]
+}

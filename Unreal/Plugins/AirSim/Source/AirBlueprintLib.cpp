@@ -413,6 +413,11 @@ void UAirBlueprintLib::GenerateAssetRegistryMap(const UObject* context, TMap<FSt
 
         // Find mesh in /Game and /AirSim asset registry. When more plugins are added this function will have to change
         FAssetRegistryModule& AssetRegistryModule = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
+        // SAR benchmark: in an uncooked (editor -game) session the registry is
+        // still discovering files when this runs, so only assets already loaded
+        // by the level were indexed (96 of them) and never-referenced meshes such
+        // as /Game/SarTargets could not be spawned by name. Finish the scan first.
+        AssetRegistryModule.Get().SearchAllAssets(true);
         AssetRegistryModule.Get().GetAssets(Filter, AssetData);
 
         UObject* LoadObject = NULL;

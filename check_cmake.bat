@@ -5,18 +5,17 @@ set ROOT_DIR=%~dp0
 
 set cmake_minversion_minmaj="   3.   21"
 
-set "cmake_version=    .    "
+set "cmake_version="
 
-where /q cmake
-if %ERRORLEVEL% EQU 0 (
-	for /F "tokens=3" %%a in ('cmake --version ^| find "cmake version"') do set cmake_version=%%a
-	if "%cmake_version%" == "" (
-	  echo Unable to get version of cmake. >&2
-	  exit /b 2
-	)
-) else (
+cmake --version >nul 2>&1
+if ERRORLEVEL 1 (
   echo cmake was not found in path.
   goto :download_install
+)
+for /F "tokens=3" %%a in ('cmake --version') do if not defined cmake_version set cmake_version=%%a
+if "%cmake_version%" == "" (
+  echo Unable to get version of cmake. >&2
+  exit /b 2
 )
 
 set cmake_ver_major=

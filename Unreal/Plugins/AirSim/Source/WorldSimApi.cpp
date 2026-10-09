@@ -133,6 +133,12 @@ std::string WorldSimApi::spawnObject(const std::string& object_name, const std::
         if (IsValid(NewActor)) {
             spawned_object = true;
             simmode_->scene_object_map.Add(FString(final_object_name.c_str()), NewActor);
+            // SAR benchmark: register runtime-spawned actors with instance
+            // segmentation. Without this a spawned object has segmentation ID -1,
+            // simSetSegmentationObjectID on it returns false, and it never
+            // appears in the segmentation image -- so the pixel-counting
+            // detector could never see a spawned search subject.
+            simmode_->AddNewActorToInstanceSegmentation(NewActor, true);
         }
 
         UAirBlueprintLib::setSimulatePhysics(NewActor, physics_enabled);

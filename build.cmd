@@ -34,14 +34,14 @@ if "%2"=="--RelWithDebInfo" set "buildMode=RelWithDebInfo"
 
 :noargs
 
-set powershell=powershell
-where powershell > nul 2>&1
-if ERRORLEVEL 1 goto :pwsh
-echo found Powershell && goto start
-:pwsh
-set powershell=pwsh
-where pwsh > nul 2>&1
-if ERRORLEVEL 1 goto :nopwsh
+set "powershell="
+if exist "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" (
+    set "powershell=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
+    echo found Windows PowerShell
+    goto start
+)
+for %%I in (pwsh.exe) do if not "%%~$PATH:I"=="" set "powershell=%%~$PATH:I"
+if not defined powershell goto :nopwsh
 set PWSHV7=1
 echo found pwsh && goto start
 :nopwsh

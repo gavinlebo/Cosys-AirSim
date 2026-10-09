@@ -33,6 +33,8 @@
 #include "Beacons/PassiveEchoBeacon.h"
 
 #include "DrawDebugHelpers.h"
+#include "EngineUtils.h"
+#include "Components/SkyLightComponent.h"
 
 //TODO: this is going to cause circular references which is fine here but
 //in future we should consider moving SimMode not derived from AActor and move
@@ -1338,30 +1340,59 @@ void ASimModeBase::AddAnnotatorCamera(FString name, FObjectAnnotator::AnnotatorT
 }
 
 
+// SAR: stock Cosys only resolves lights spawned from settings.json. Also
+// accept any ALight already in the level (e.g. a baked sun), by actor name,
+// so runtime conditions can dim it. Must run on the game thread.
+static ALight* SarFindLevelLight(UWorld* world, TMap<FString, ALight*>& cache, const FString& name)
+{
+    if (ALight** hit = cache.Find(name))
+        return *hit;
+    for (TActorIterator<ALight> it(world); it; ++it) {
+        if (it->GetName() == name) {
+            cache.Add(name, *it);
+            return *it;
+        }
+    }
+    return nullptr;
+}
+
 bool ASimModeBase::SetWorldLightVisibility(const std::string& light_name, bool is_visible)
 {
-    if (world_lights_.Contains(FString(light_name.c_str())) == true)
-    {
-        UAirBlueprintLib::RunCommandOnGameThread([this, light_name, is_visible]() {
-            ALight* light = world_lights_[FString(light_name.c_str())];
+    bool found = false;
+    UAirBlueprintLib::RunCommandOnGameThread([this, light_name, is_visible, &found]() {
+        ALight* light = SarFindLevelLight(GetWorld(), world_lights_, FString(light_name.c_str()));
+        if (light) {
             light->SetEnabled(is_visible);
-        }, true);        
-        return true;
-    }
-    return false;
+            found = true;
+        }
+    }, true);
+    return found;
 }
 
 bool ASimModeBase::SetWorldLightIntensity(const std::string& light_name, float intensity)
 {
-    if (world_lights_.Contains(FString(light_name.c_str())) == true)
-    {
-        UAirBlueprintLib::RunCommandOnGameThread([this, light_name, intensity]() {
-            ALight* light = world_lights_[FString(light_name.c_str())];
+    bool found = false;
+    UAirBlueprintLib::RunCommandOnGameThread([this, light_name, intensity, &found]() {
+        ALight* light = SarFindLevelLight(GetWorld(), world_lights_, FString(light_name.c_str()));
+        if (light) {
             light->SetBrightness(intensity);
-        }, true);
-        return true;
-    }
-    return false;
+            found = true;
+            return;
+        }
+        // A SkyLight is not an ALight; set its component directly, so runtime
+        // conditions can raise ambient light under cloud.
+        const FString name(light_name.c_str());
+        for (TActorIterator<AActor> it(GetWorld()); it; ++it) {
+            if (it->GetName() != name)
+                continue;
+            if (USkyLightComponent* sky = it->FindComponentByClass<USkyLightComponent>()) {
+                sky->SetIntensity(intensity);
+                found = true;
+            }
+            return;
+        }
+    }, true);
+    return found;
 }
 
 void ASimModeBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
